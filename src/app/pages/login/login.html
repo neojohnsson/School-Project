@@ -1,38 +1,61 @@
 <!-- <main> = the main content of the page (HTML5) -->
 <main class="split">
-  <!-- Left half: the form -->
+  <!-- Left half: header + form -->
   <section class="split-content content">
-    <!-- #username and #password give the inputs a name, so we can send their values -->
-    <form class="login" (submit)="logIn($event, username.value, password.value)">
-      <h1 class="display">Welcome back</h1>
+    <app-header />
+
+    <!-- [formGroup] connects this <form> to `form` in login.ts -->
+    <form class="login" [formGroup]="form" #formDirective="ngForm" (ngSubmit)="submit()">
+      <h1 class="display">{{ registering() ? 'Create account' : 'Welcome back' }}</h1>
 
       <div class="fields">
-        <div class="field">
-          <label class="label" for="username">Email</label>
-          <div class="input-row">
-            <input #username id="username" name="username" type="email" autocomplete="email"
-              placeholder="schoolproject@lnu.com" />
-          </div>
-        </div>
+        <mat-form-field>
+          <mat-label>Email</mat-label>
+          <input
+            matInput
+            id="email"
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+            placeholder="name@example.com"
+          />
+          <mat-error>Write a valid email address.</mat-error>
+        </mat-form-field>
 
-        <div class="field">
-          <label class="label" for="password">Password</label>
-          <div class="input-row">
-            <input #password id="password" name="password" [type]="showPassword() ? 'text' : 'password'"
-              autocomplete="current-password" placeholder="PasSword123!" />
-            <button type="button" class="toggle" (click)="togglePassword()">
-              {{ showPassword() ? 'Hide' : 'Show' }}
-            </button>
-          </div>
-        </div>
+        <mat-form-field>
+          <mat-label>Password</mat-label>
+          <input
+            matInput
+            id="password"
+            formControlName="password"
+            [type]="showPassword() ? 'text' : 'password'"
+            [autocomplete]="registering() ? 'new-password' : 'current-password'"
+          />
+          <button type="button" matButton matSuffix (click)="togglePassword()">
+            {{ showPassword() ? 'Hide' : 'Show' }}
+          </button>
+          @if (registering()) {
+            <mat-hint>
+              At least 8 characters, 2 capital letters, 1 number and 1 special character.
+            </mat-hint>
+          }
+          <mat-error>
+            {{ form.controls.password.getError('rule') ?? 'Write your password.' }}
+          </mat-error>
+        </mat-form-field>
 
         @if (message()) {
-        <p class="message" role="status">{{ message() }}</p>
+          <p class="message" role="alert">{{ message() }}</p>
         }
       </div>
 
       <div class="actions">
-        <button type="submit" class="btn btn-primary">Log in</button>
+        <button type="submit" matButton="filled" [disabled]="waiting()">
+          {{ registering() ? 'Create account' : 'Log in' }}
+        </button>
+        <button type="button" matButton="outlined" (click)="switchMode(formDirective)">
+          {{ registering() ? 'Back to log in' : 'Create account' }}
+        </button>
       </div>
     </form>
   </section>

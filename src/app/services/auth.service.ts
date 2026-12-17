@@ -1,9 +1,15 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Auth, authState, signInWithEmailAndPassword, signOut } from '@angular/fire/auth';
+import {
+  Auth,
+  authState,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+} from '@angular/fire/auth';
 
 /**
- * Logging in and out with Firebase Authentication.
+ * Creating accounts, logging in and logging out with Firebase Authentication.
  * Firebase checks the password on its server and remembers the session in the browser,
  * so a reload does not log you out.
  */
@@ -23,6 +29,14 @@ export class AuthService {
   /** Throws an error if Firebase says the email or password is wrong. */
   async logIn(email: string, password: string): Promise<void> {
     await signInWithEmailAndPassword(this.auth, email, password);
+  }
+
+  /**
+   * Creates a new user in Firebase and logs in as that user right away.
+   * Throws an error if the email already has an account.
+   */
+  async register(email: string, password: string): Promise<void> {
+    await createUserWithEmailAndPassword(this.auth, email, password);
   }
 
   async logOut(): Promise<void> {

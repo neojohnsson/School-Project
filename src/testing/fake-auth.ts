@@ -5,9 +5,15 @@ import { AuthService } from '../app/services/auth.service';
 /** In the fake, this is the only password that works (like a user added in Firebase). */
 export const FAKE_PASSWORD = 'PasSword123!';
 
+/** In the fake, this email already has an account. */
+export const TAKEN_EMAIL = 'taken@test.se';
+
+/** Makes an error like Firebase's, with a `code`. */
+const firebaseError = (code: string) => Object.assign(new Error(code), { code });
+
 /**
  * A fake AuthService for the tests, so they do not need a real Firebase project.
- * It has the same parts the app uses: isLoggedIn, user$, logIn and logOut.
+ * It has the same parts the app uses: isLoggedIn, user$, logIn, register and logOut.
  */
 export class FakeAuthService {
   private readonly loggedIn = signal(false);
@@ -18,7 +24,13 @@ export class FakeAuthService {
 
   /** Like Firebase: throws an error if the password is wrong. */
   async logIn(email: string, password: string): Promise<void> {
-    if (!email || password !== FAKE_PASSWORD) throw new Error('auth/invalid-credential');
+    if (!email || password !== FAKE_PASSWORD) throw firebaseError('auth/invalid-credential');
+    this.setLoggedIn(true);
+  }
+
+  /** Like Firebase: throws an error if the email is taken, otherwise you are logged in. */
+  async register(email: string, _password: string): Promise<void> {
+    if (email === TAKEN_EMAIL) throw firebaseError('auth/email-already-in-use');
     this.setLoggedIn(true);
   }
 

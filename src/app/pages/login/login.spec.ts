@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 
-import { FAKE_PASSWORD, provideFakeAuth } from '../../../testing/fake-auth';
+import { FAKE_PASSWORD, TAKEN_EMAIL, provideFakeAuth } from '../../../testing/fake-auth';
 import { AuthService } from '../../services/auth.service';
 import { Login } from './login';
 
@@ -25,64 +25,89 @@ describe('Login', () => {
   });
 
   const type = (id: string, value: string) => {
-    page.querySelector<HTMLInputElement>('#' + id)!.value = value;
+    const input = page.querySelector<HTMLInputElement>('#' + id)!;
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
   };
-  const click = (text: string) => {
+  const click = async (text: string) => {
     const buttons = Array.from(page.querySelectorAll('button'));
     buttons.find((button) => button.textContent?.trim() === text)!.click();
-  };
-  const error = () => page.querySelector('.message')?.textContent?.trim();
-  /** Logging in waits for (fake) Firebase, so the test waits a moment too. */
-  const settle = async () => {
+    // Logging in waits for (fake) Firebase, so the test waits a moment too
     await new Promise((resolve) => setTimeout(resolve));
     await fixture.whenStable();
   };
+  const message = () => page.querySelector('.message')?.textContent?.trim();
+  const fieldErrors = () =>
+    Array.from(page.querySelectorAll('mat-error')).map((el) => el.textContent?.trim());
+  const isLoggedIn = () => TestBed.inject(AuthService).isLoggedIn();
 
-  it('shows an error when the fields are empty', async () => {
-    click('Log in');
-    await fixture.whenStable();
+  it('shows errors when the fields are empty', async () => {
+    await click('Log in');
 
-    expect(error()).toContain('Please fill in');
-    expect(router.navigate).not.toHaveBeenCalled();
-  });
-
-  it('says what is wrong with an invalid password', async () => {
-    type('username', 'ash@test.se');
-    type('password', 'password'); // no capitals, no number, no special character
-    click('Log in');
-    await settle();
-
-    expect(error()).toBe('The password needs at least 2 capital letters.');
-    expect(TestBed.inject(AuthService).isLoggedIn()).toBe(false);
+    expect(fieldErrors()).toEqual(['Write a valid email address.', 'Write your password.']);
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
   it('logs in with the right password', async () => {
-    type('username', 'ash@test.se');
+    type('email', 'ash@test.se');
     type('password', FAKE_PASSWORD);
-    click('Log in');
-    await settle();
+    await click('Log in');
 
-    expect(TestBed.inject(AuthService).isLoggedIn()).toBe(true);
+    expect(isLoggedIn()).toBe(true);
     expect(router.navigate).toHaveBeenCalledWith(['/home']);
   });
 
-  it('says so when Firebase does not accept the password', async () => {
-    type('username', 'ash@test.se');
-    type('password', 'WrongPass99!'); // follows the rule, but is not the user's password
-    click('Log in');
-    await settle();
+  it('lets Firebase decide about simple passwords (users added in the console)', async () => {
+    const logIn = vi.spyOn(TestBed.inject(AuthService), 'logIn');
+    type('email', 'ash@test.se');
+    type('password', 'simple'); // breaks our rule, but the rule is only for new accounts
+    await click('Log in');
 
-    expect(error()).toBe('Wrong email or password.');
+    expect(logIn).toHaveBeenCalledWith('ash@test.se', 'simple');
+    expect(message()).toBe('Wrong email or password.'); // the fake only knows FAKE_PASSWORD
     expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('creates an account and logs in', async () => {
+    await click('Create account'); // changes the form to "Create account"
+    expect(page.querySelector('h1')?.textContent).toContain('Create account');
+
+    const register = vi.spyOn(TestBed.inject(AuthService), 'register');
+    type('email', 'misty@test.se');
+    type('password', 'PasSword123!');
+    await click('Create account');
+
+    expect(register).toHaveBeenCalledWith('misty@test.se', 'PasSword123!');
+    expect(isLoggedIn()).toBe(true);
+    expect(router.navigate).toHaveBeenCalledWith(['/home']);
+  });
+
+  it('does not create an account with a weak password', async () => {
+    await click('Create account');
+    const register = vi.spyOn(TestBed.inject(AuthService), 'register');
+    type('email', 'misty@test.se');
+    type('password', 'password');
+    await click('Create account');
+
+    expect(fieldErrors()).toEqual(['The password needs at least 2 capital letters.']);
+    expect(register).not.toHaveBeenCalled();
+  });
+
+  it('says so when the email already has an account', async () => {
+    await click('Create account');
+    type('email', TAKEN_EMAIL);
+    type('password', 'PasSword123!');
+    await click('Create account');
+
+    expect(message()).toBe('That email already has an account. Log in instead.');
+    expect(isLoggedIn()).toBe(false);
   });
 
   it('shows the password after clicking Show', async () => {
     const password = page.querySelector<HTMLInputElement>('#password')!;
     expect(password.type).toBe('password');
 
-    click('Show');
-    await fixture.whenStable();
+    await click('Show');
 
     expect(password.type).toBe('text');
   });

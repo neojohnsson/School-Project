@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { MatToolbarModule } from '@angular/material/toolbar';
 import { RouterLink } from '@angular/router';
 
 /**
@@ -9,7 +10,7 @@ import { RouterLink } from '@angular/router';
  */
 @Component({
   selector: 'app-footer',
-  imports: [RouterLink],
+  imports: [RouterLink, MatToolbarModule],
   templateUrl: './app-footer.html',
   styleUrl: './app-footer.css',
 })

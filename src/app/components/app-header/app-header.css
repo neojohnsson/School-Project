@@ -2,65 +2,34 @@
   display: block;
 }
 
-/* Page links on the left, account buttons on the right */
+/* Page links on the left, account button on the right. No Material padding: it follows the page */
 .header {
-  display: flex;
-  flex-wrap: wrap; /* on small phones the account buttons go under the links */
   justify-content: space-between;
-  align-items: center;
-  gap: 12px 24px;
-  min-height: 48px;
+  gap: 8px;
+  height: 48px;
+  padding: 0;
+
+  /* The buttons in the header are a bit smaller than on the pages */
+  --mat-button-outlined-container-height: 38px;
+  --mat-button-outlined-container-shape: 9px;
+  --mat-button-outlined-horizontal-padding: 16px;
 }
 
-.nav,
-.account {
+.nav {
   display: flex;
-  align-items: center;
   gap: 8px;
 }
 
-.account {
-  gap: 20px;
-}
-
-/* Outlined pill; the page you are on (and "Log in") gets the black "active" style */
-.nav-item {
-  display: inline-flex;
-  align-items: center;
-  height: 38px;
-  padding: 0 16px;
-  border: 1px solid var(--text-primary);
-  border-radius: 9px;
-  background: transparent;
-  font-weight: 500;
-  line-height: 20px;
-  color: var(--text-primary);
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color 0.15s;
-}
-
-.nav-item:hover {
-  background: var(--border);
-}
-
-.nav-item.active {
+/* The page you are on is black */
+.active {
   background: var(--bg-inverse);
-  color: var(--text-inverse);
+  --mat-button-outlined-label-text-color: var(--text-inverse);
+  --mat-button-outlined-state-layer-color: var(--text-inverse);
 }
 
-/* "Clear saved data": small grey text, so it is not clicked by accident */
-.text-button {
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--text-tertiary);
-  cursor: pointer;
-}
-
-.text-button:hover {
-  color: var(--text-primary);
-  text-decoration: underline;
+/* Small phones: less padding so all three buttons fit on one line */
+@media (max-width: 400px) {
+  .header {
+    --mat-button-outlined-horizontal-padding: 11px;
+  }
 }
