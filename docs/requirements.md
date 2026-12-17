@@ -27,8 +27,8 @@ Checked against `docs/course/1ik163_Project.pdf` (Project: Angular and Firebase,
 
 | # | Requirement | Status |
 |---|---|---|
-| 10 | Source code in `lastname1_lastname2_project.zip` (without `node_modules`) | ❌ |
-| 11 | Uploaded to Moodle by 17 December 2026 (firm deadline) | ❌ |
+| 10 | Source code in `lastname1_lastname2_project.zip` (without `node_modules`) | ✅ `johnsson_tran_project.zip` |
+| 11 | Uploaded to Moodle by 17 December 2026 (firm deadline) | Last step, done by hand |
 
 ## Tests
 
