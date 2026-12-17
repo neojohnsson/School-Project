@@ -91,6 +91,7 @@ html {
   @include mat.table-overrides(
     (
       background-color: transparent,
+      row-item-outline-color: var(--border),
     )
   );
 

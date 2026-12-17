@@ -20,10 +20,10 @@
   gap: 8px;
 }
 
-/* The page you are on is black */
+/* The page you are on is black. Buttons in a toolbar take their text color from the toolbar */
 .active {
   background: var(--bg-inverse);
-  --mat-button-outlined-label-text-color: var(--text-inverse);
+  --mat-toolbar-container-text-color: var(--text-inverse);
   --mat-button-outlined-state-layer-color: var(--text-inverse);
 }
 
