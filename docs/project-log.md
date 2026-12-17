@@ -497,17 +497,10 @@ The Firebase project (`1ik163_Project.pdf`) is for later.
 
 - Figma design for all three pages (Login, 4 Open Pack screens, Collection) plus all the components
 - All three pages coded in Angular: **Login**, **Open Packs** and **Collection**
-- Opened cards are saved in the browser and show up on the Collection page
-- 18 automatic tests, all passing; every page checked in a real browser on laptop and phone size
-
-**Still to do / ideas**
-
-- A real backend for accounts, so "Log in" and "Create account" check real users (now they only check that the fields are filled in)
-- Save the collection on a server instead of only in the browser, so it follows the player to other devices
-- Add more of the 151 cards to `src/app/data/card-set.ts`
-- Show the player's real first letter in the "A" circle
-- Optional: start the app on the Login page instead of the Collection page (change the `''` route in `app.routes.ts`)
-- Optional: link the Figma screens together as a clickable prototype
+- Real accounts with Firebase: log in and create account
+- Kept cards are saved in Firestore, show up on the Collection page and can be deleted there
+- Angular Material as UI library on every page, with our own colors
+- 39 automatic tests, all passing
 
 ---
 
