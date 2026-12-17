@@ -32,4 +32,4 @@ Checked against `docs/course/1ik163_Project.pdf` (Project: Angular and Firebase,
 
 ## Tests
 
-- 39 tests, all passing (`npm test`). They use fakes (`src/testing/`) for the login, PokéAPI and Firestore, so they need neither the internet nor a real Firebase project.
+- 40 tests, all passing (`npm test`). They use fakes (`src/testing/`) for the login, PokéAPI and Firestore, so they need neither the internet nor a real Firebase project.

@@ -116,7 +116,13 @@
                 <button type="submit" matButton="filled" [disabled]="form.invalid || saving()">
                   {{ saving() ? 'Saving…' : 'Save cards' }}
                 </button>
-                <button type="button" matButton="outlined" (click)="openNextPack()">
+                <!-- Also disabled while saving, so the save does not finish on the next pack -->
+                <button
+                  type="button"
+                  matButton="outlined"
+                  [disabled]="saving()"
+                  (click)="openNextPack()"
+                >
                   Skip, open next pack
                 </button>
               </div>

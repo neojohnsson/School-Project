@@ -111,6 +111,19 @@ describe('OpenPacks', () => {
     expect(page.textContent).toContain('2 cards were saved to your collection.');
   });
 
+  it('cannot skip to the next pack while the cards are being saved', async () => {
+    await goToSummary();
+    checkboxes()[0].click();
+    const collection = TestBed.inject(CollectionService);
+    vi.spyOn(collection, 'save').mockReturnValue(new Promise(() => {})); // never finishes
+    await fixture.whenStable();
+
+    button('Save cards').click();
+    await settle();
+
+    expect(button('Skip, open next pack').disabled).toBe(true);
+  });
+
   it('opens by itself if you tear the pack before PokéAPI has answered', async () => {
     // A new page where PokéAPI answers only when the test says so
     let answer!: (pack: PokemonInfo[]) => void;

@@ -500,7 +500,7 @@ The Firebase project (`1ik163_Project.pdf`) is for later.
 - Real accounts with Firebase: log in and create account
 - Kept cards are saved in Firestore, show up on the Collection page and can be deleted there
 - Angular Material as UI library on every page, with our own colors
-- 39 automatic tests, all passing
+- 40 automatic tests, all passing
 
 ---
 
