@@ -101,6 +101,8 @@ function errorText(error: unknown): string {
       return 'Wrong email or password.';
     case 'auth/email-already-in-use':
       return 'That email already has an account. Log in instead.';
+    case 'auth/invalid-email':
+      return 'Write a valid email address.';
     case 'auth/too-many-requests':
       return 'Too many tries. Wait a moment and try again.';
     default:

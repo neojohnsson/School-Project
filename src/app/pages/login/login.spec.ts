@@ -103,6 +103,17 @@ describe('Login', () => {
     expect(isLoggedIn()).toBe(false);
   });
 
+  it('cannot change to "Create account" while it waits for Firebase', async () => {
+    vi.spyOn(TestBed.inject(AuthService), 'logIn').mockReturnValue(new Promise(() => {}));
+    type('email', 'ash@test.se');
+    type('password', FAKE_PASSWORD);
+    await click('Log in');
+
+    const buttons = Array.from(page.querySelectorAll('button'));
+    const create = buttons.find((button) => button.textContent?.trim() === 'Create account')!;
+    expect(create.disabled).toBe(true);
+  });
+
   it('shows the password after clicking Show', async () => {
     const password = page.querySelector<HTMLInputElement>('#password')!;
     expect(password.type).toBe('password');

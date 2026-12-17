@@ -53,7 +53,15 @@
         <button type="submit" matButton="filled" [disabled]="waiting()">
           {{ registering() ? 'Create account' : 'Log in' }}
         </button>
-        <button type="button" matButton="outlined" (click)="switchMode(formDirective)">
+        <!-- mousedown: keeps the focus in the field. Otherwise its error text shows up and moves
+             this button away before the click is finished -->
+        <button
+          type="button"
+          matButton="outlined"
+          [disabled]="waiting()"
+          (mousedown)="$event.preventDefault()"
+          (click)="switchMode(formDirective)"
+        >
           {{ registering() ? 'Back to log in' : 'Create account' }}
         </button>
       </div>
