@@ -32,16 +32,6 @@
   color: var(--text-primary);
 }
 
-.track {
-  height: 2px;
-  background: var(--border);
-}
-
-.bar {
-  height: 100%;
-  background: var(--text-primary);
-}
-
 /* 5 small lines: one per card, black when you have seen it */
 .segments {
   display: flex;
@@ -183,14 +173,6 @@
   color: var(--text-secondary);
 }
 
-.link {
-  padding: 0;
-  border: 0;
-  background: none;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
 /* ---------- Summary form: one row per card ---------- */
 .keep-form {
   display: flex;
@@ -217,67 +199,14 @@
   border-bottom: 1px solid var(--border);
 }
 
-.keep {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  cursor: pointer;
-}
-
-.keep input {
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  accent-color: var(--text-primary); /* black checkbox, like the rest of the theme */
-  align-self: center;
-}
-
 .choice-name {
+  margin-right: 6px;
   font-weight: 500;
 }
 
 .choice-meta {
   font-size: 13px;
   color: var(--text-secondary);
-}
-
-/* Underline-style input, like on the Login page */
-.nickname {
-  min-width: 0;
-  padding: 4px 0;
-  border: 0;
-  border-bottom: 1px solid var(--border);
-  outline: none;
-  background: none;
-  font-size: 15px;
-}
-
-.nickname:focus {
-  border-bottom-color: var(--text-primary);
-}
-
-.nickname::placeholder {
-  color: var(--text-tertiary);
-}
-
-.nickname:disabled {
-  opacity: 0.4;
-}
-
-.error {
-  grid-column: 1 / -1; /* under the whole row */
-  margin: 0;
-  font-size: 13px;
-  line-height: 18px;
-}
-
-.error::before {
-  content: '⚠ ';
-}
-
-.btn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
 }
 
 @media (max-width: 500px) {

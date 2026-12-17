@@ -1,6 +1,13 @@
 import { Injectable, Injector, computed, inject, runInInjectionContext } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Firestore, collection, collectionData, doc, writeBatch } from '@angular/fire/firestore';
+import {
+  Firestore,
+  collection,
+  collectionData,
+  deleteDoc,
+  doc,
+  writeBatch,
+} from '@angular/fire/firestore';
 import { Observable, catchError, firstValueFrom, of, switchMap } from 'rxjs';
 import { PokemonInfo, SavedCard } from '../models/card';
 import { AuthService } from './auth.service';
@@ -62,6 +69,19 @@ export class CollectionService {
       }
       return batch.commit();
     });
+  }
+
+  /**
+   * Deletes one saved card from Firestore. The page updates by itself, because `cards` is live.
+   * Throws an error if no one is logged in or Firestore says no.
+   */
+  async remove(id: string): Promise<void> {
+    const user = await firstValueFrom(this.auth.user$);
+    if (!user) throw new Error('You must be logged in to delete cards.');
+
+    await runInInjectionContext(this.injector, () =>
+      deleteDoc(doc(this.firestore, 'users', user.uid, 'cards', id)),
+    );
   }
 
   /** Listens to users/{uid}/cards. idField: 'id' puts each document's id in the card. */

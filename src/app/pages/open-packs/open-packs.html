@@ -14,19 +14,9 @@
               <p class="lead">Drag across the top of the pack to tear it open.</p>
             </div>
             <div class="actions">
-              <button type="button" class="btn btn-primary" (click)="autoTear()">Open pack</button>
-              <button type="button" class="btn btn-secondary" (click)="skip()">
-                Skip animation
-              </button>
+              <button type="button" matButton="filled" (click)="autoTear()">Open pack</button>
+              <button type="button" matButton="outlined" (click)="skip()">Skip animation</button>
             </div>
-            @if (isLoading()) {
-              <p class="status">Getting 5 Pokémon from PokéAPI…</p>
-            } @else if (loadError()) {
-              <p class="status">
-                {{ loadError() }}
-                <button type="button" class="link" (click)="loadPack()">Try again</button>
-              </p>
-            }
           } @else {
             <div>
               <h1 class="display">Keep pulling</h1>
@@ -37,13 +27,21 @@
                 <span>Tearing</span>
                 <span class="progress-value">{{ tearPercent() }}%</span>
               </div>
-              <div class="track"><div class="bar" [style.width.%]="tearPercent()"></div></div>
+              <mat-progress-bar [value]="tearPercent()" aria-label="Tearing the pack" />
             </div>
             <div class="actions">
-              <button type="button" class="btn btn-secondary" (click)="skip()">
-                Skip animation
-              </button>
+              <button type="button" matButton="outlined" (click)="skip()">Skip animation</button>
             </div>
+          }
+
+          <!-- Also shown while you tear, in case PokéAPI is slow or down -->
+          @if (isLoading()) {
+            <p class="status" role="status">Getting 5 Pokémon from PokéAPI…</p>
+          } @else if (loadError()) {
+            <p class="status" role="alert">
+              {{ loadError() }}
+              <button type="button" matButton (click)="loadPack()">Try again</button>
+            </p>
           }
         }
 
@@ -61,12 +59,10 @@
             }
           </div>
           <div class="actions">
-            <button type="button" class="btn btn-primary" (click)="next()">
+            <button type="button" matButton="filled" (click)="next()">
               {{ isLastCard() ? 'See all cards' : 'Next card' }}
             </button>
-            <button type="button" class="btn btn-secondary" (click)="revealAll()">
-              Reveal all
-            </button>
+            <button type="button" matButton="outlined" (click)="revealAll()">Reveal all</button>
           </div>
         }
 
@@ -90,44 +86,47 @@
               <ul class="choices" formArrayName="cards">
                 @for (card of pulled(); track $index) {
                   <li class="choice" [formGroupName]="$index">
-                    <label class="keep">
-                      <input type="checkbox" formControlName="keep" />
+                    <mat-checkbox formControlName="keep">
                       <span class="choice-name">{{ card.name }}</span>
-                      <span class="choice-meta">{{ formatNumber(card.number) }} · {{ card.rarity }}</span>
-                    </label>
-                    <input
-                      class="nickname"
-                      formControlName="nickname"
-                      placeholder="Nickname (optional)"
-                      [attr.aria-label]="'Nickname for ' + card.name"
-                    />
-                    @if (nicknameError($index); as text) {
-                      <p class="error">{{ text }}</p>
-                    }
+                      <span class="choice-meta">
+                        {{ formatNumber(card.number) }} · {{ card.rarity }}
+                      </span>
+                    </mat-checkbox>
+                    <mat-form-field>
+                      <mat-label>Nickname</mat-label>
+                      <input
+                        matInput
+                        class="nickname"
+                        formControlName="nickname"
+                        placeholder="Optional"
+                        [attr.aria-label]="'Nickname for ' + card.name"
+                      />
+                      <mat-error>{{ nicknameError($index) }}</mat-error>
+                    </mat-form-field>
                   </li>
                 }
               </ul>
 
               @if (showNoneKept()) {
-                <p class="error">Choose at least one card to keep.</p>
+                <mat-error role="alert">Choose at least one card to keep.</mat-error>
               }
 
               <div class="actions">
                 <!-- Disabled while the form is invalid, so invalid data cannot be saved -->
-                <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving()">
+                <button type="submit" matButton="filled" [disabled]="form.invalid || saving()">
                   {{ saving() ? 'Saving…' : 'Save cards' }}
                 </button>
-                <button type="button" class="btn btn-secondary" (click)="openNextPack()">
+                <button type="button" matButton="outlined" (click)="openNextPack()">
                   Skip, open next pack
                 </button>
               </div>
             </form>
           } @else {
             <div class="actions">
-              <button type="button" class="btn btn-primary" (click)="openNextPack()">
+              <button type="button" matButton="filled" (click)="openNextPack()">
                 Open next pack
               </button>
-              <a class="btn btn-secondary" routerLink="/home">View collection</a>
+              <a matButton="outlined" routerLink="/home">View collection</a>
             </div>
           }
 

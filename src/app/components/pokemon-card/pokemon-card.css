@@ -3,16 +3,10 @@
   display: block;
 }
 
-/* White card with a thin border and a very soft shadow (from Figma: padding 8, radius 14) */
+/* A Material card. Its border, corners and shadow are set in theme.scss (from Figma) */
 .card {
-  display: flex;
-  flex-direction: column;
   height: 100%;
   padding: 8px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  box-shadow: 0 8px 24px rgb(20 20 20 / 6%);
 }
 
 /* Square grey area that holds the Pokémon image */
@@ -31,30 +25,25 @@
   object-fit: contain;
 }
 
-/* Small tag in the top-left corner: outlined (×3) or black (NEW) */
+/* Small black NEW tag in the top-left corner */
 .tag {
   position: absolute;
   top: 10px;
   left: 10px;
   padding: 4px 8px;
-  border: 1px solid var(--border);
   border-radius: 6px;
-  background: var(--bg-surface);
+  background: var(--bg-inverse);
+  color: var(--text-inverse);
   font-size: 11px;
   line-height: 14px;
   font-weight: 500;
   letter-spacing: 0.06em;
 }
 
-.tag-new {
-  border-color: var(--bg-inverse);
-  background: var(--bg-inverse);
-  color: var(--text-inverse);
-}
-
 .info {
   display: flex;
   flex-direction: column;
+  flex: 1; /* so the rarity line is at the bottom of every card */
   gap: 4px;
   padding: 12px 6px 4px;
 }

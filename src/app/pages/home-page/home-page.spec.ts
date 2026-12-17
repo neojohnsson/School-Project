@@ -70,6 +70,33 @@ describe('HomePage', () => {
     expect(cardNames()).toEqual(['Volt']);
   });
 
+  /** Clicks the bin on a card and then a button in the popup (the popup is outside the page). */
+  const deleteCard = async (name: string, answer: 'Delete' | 'Cancel') => {
+    page.querySelector<HTMLButtonElement>(`button[aria-label="Delete ${name}"]`)!.click();
+    await fixture.whenStable();
+    const buttons = Array.from(
+      document.querySelectorAll<HTMLElement>('mat-dialog-container button'),
+    );
+    buttons.find((button) => button.textContent?.trim() === answer)!.click();
+    await vi.waitFor(() => expect(document.querySelector('mat-dialog-container')).toBeNull());
+    await fixture.whenStable();
+  };
+
+  it('deletes a card after you confirm', async () => {
+    await openPage();
+    await deleteCard('Volt', 'Delete');
+
+    // The other Pikachu is still there
+    expect(cardNames()).toEqual(['Sparky', 'Charizard', 'Squirtle', 'Pikachu']);
+  });
+
+  it('keeps the card if you cancel', async () => {
+    await openPage();
+    await deleteCard('Volt', 'Cancel');
+
+    expect(cardNames()).toContain('Volt');
+  });
+
   it('tells a new player to open a pack', async () => {
     await openPage([]);
     expect(page.querySelector('.no-results')?.textContent).toContain('Open a pack');

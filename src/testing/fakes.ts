@@ -25,8 +25,17 @@ export class FakeCollectionService {
     const now = Date.now();
     this.cards.update((cards) => [
       ...cards,
-      ...choices.map((c, i) => ({ ...c.card, nickname: c.nickname, id: `new-${now}-${i}`, savedAt: now })),
+      ...choices.map((c, i) => ({
+        ...c.card,
+        nickname: c.nickname,
+        id: `new-${now}-${i}`,
+        savedAt: now,
+      })),
     ]);
+  }
+
+  async remove(id: string): Promise<void> {
+    this.cards.update((cards) => cards.filter((card) => card.id !== id));
   }
 }
 

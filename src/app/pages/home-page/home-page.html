@@ -1,5 +1,5 @@
 <main class="page">
-  <!-- 1. Header: navigation pills + profile circle (shared component) -->
+  <!-- 1. Header: the menu (shared component) -->
   <app-header />
 
   <!-- 2. Title on the left, "12 / 151 collected" on the right -->
@@ -14,28 +14,26 @@
         <span class="progress-count">{{ ownedCount() }} / {{ setSize }}</span>
         collected
       </p>
-      <div
-        class="track"
-        role="progressbar"
-        aria-label="Cards collected"
-        aria-valuemin="0"
-        [attr.aria-valuemax]="setSize"
-        [attr.aria-valuenow]="ownedCount()"
-      >
-        <div class="bar" [style.width.%]="progress()"></div>
-      </div>
+      <mat-progress-bar [value]="progress()" aria-label="Cards collected" />
     </div>
   </section>
 
   <!-- 3. Toolbar: type tabs on the left, search + sort on the right -->
   <div class="toolbar">
-    <div class="tabs">
+    <!-- [tabPanel] connects the tabs to the part of the page they change (the cards) -->
+    <div
+      mat-tab-nav-bar
+      class="tabs"
+      aria-label="Pokémon type"
+      [tabPanel]="cardPanel"
+      [mat-stretch-tabs]="false"
+    >
       @for (type of tabs; track type) {
         <button
           type="button"
+          mat-tab-link
           class="tab"
-          [class.active]="type === activeType()"
-          [attr.aria-pressed]="type === activeType()"
+          [active]="type === activeType()"
           (click)="selectType(type)"
         >
           {{ type }}
@@ -43,96 +41,95 @@
       }
     </div>
 
-    <div class="tools">
-      <label class="search">
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-          <circle cx="8.25" cy="8.25" r="5.25" stroke="currentColor" stroke-width="1.2" />
-          <path
-            d="M15 15l-2.6-2.6"
-            stroke="currentColor"
-            stroke-width="1.2"
-            stroke-linecap="round"
-          />
-        </svg>
-        <!-- #searchBox gives the input a name, so we can read searchBox.value -->
-        <input
-          #searchBox
-          type="search"
-          placeholder="Search Pokémon"
-          aria-label="Search Pokémon"
-          (input)="setSearch(searchBox.value)"
-        />
-      </label>
+    <mat-form-field class="search">
+      <mat-label>Search</mat-label>
+      <!-- #searchBox gives the input a name, so we can read searchBox.value -->
+      <input
+        #searchBox
+        matInput
+        type="search"
+        placeholder="Name or nickname"
+        (input)="setSearch(searchBox.value)"
+      />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
 
-      <span class="divider"></span>
-
-      <label class="sort">
-        Sort by
-        <span class="select">
-          <select #sortBox (change)="setSort(sortBox.value)">
-            <option value="number">Number</option>
-            <option value="name">Name</option>
-            <option value="newest">Newest</option>
-          </select>
-          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-            <path
-              d="M4.5 6.75L9 11.25l4.5-4.5"
-              stroke="currentColor"
-              stroke-width="1.2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </span>
-      </label>
-    </div>
+    <mat-form-field class="sort">
+      <mat-label>Sort by</mat-label>
+      <mat-select [value]="sortBy()" (valueChange)="sortBy.set($event)">
+        <mat-option value="number">Number</mat-option>
+        <mat-option value="name">Name</mat-option>
+        <mat-option value="newest">Newest</mat-option>
+      </mat-select>
+    </mat-form-field>
   </div>
 
-  <!-- 4. The grid is a LIST (<ul>): one card for every card you have kept -->
-  <ul class="grid">
-    @for (card of shownCards(); track card.id) {
-      <li>
-        <app-pokemon-card [card]="card" />
-      </li>
-    } @empty {
-      <li class="no-results">
-        @if (cards().length === 0) {
-          No cards yet. <a routerLink="/open-packs">Open a pack</a> and keep the cards you like.
-        } @else {
-          No cards match your search.
-        }
-      </li>
-    }
-  </ul>
+  <mat-tab-nav-panel #cardPanel>
+    <!-- 4. The grid is a LIST (<ul>): one card for every card you have kept -->
+    <ul class="grid">
+      @for (card of shownCards(); track card.id) {
+        <li>
+          <app-pokemon-card [card]="card" />
+          <button
+            type="button"
+            matIconButton
+            class="delete"
+            [attr.aria-label]="'Delete ' + (card.nickname || card.name)"
+            (click)="deleteCard(card, deleteQuestion)"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        </li>
+      } @empty {
+        <li class="no-results">
+          @if (cards().length === 0) {
+            No cards yet. <a routerLink="/open-packs">Open a pack</a> and keep the cards you like.
+          } @else {
+            No cards match your search.
+          }
+        </li>
+      }
+    </ul>
 
-  <!-- 5. Counter + "Load more" (the button only shows if there are more cards) -->
-  <footer class="load-more">
-    <p class="count">Showing {{ shownCards().length }} of {{ filteredCards().length }}</p>
-    @if (hasMore()) {
-      <button type="button" class="btn btn-secondary" (click)="loadMore()">Load more</button>
-    }
-  </footer>
+    <!-- 5. Counter + "Load more" (the button only shows if there are more cards) -->
+    <div class="load-more">
+      <p class="count">Showing {{ shownCards().length }} of {{ filteredCards().length }}</p>
+      @if (hasMore()) {
+        <button type="button" matButton="outlined" (click)="loadMore()">Load more</button>
+      }
+    </div>
+  </mat-tab-nav-panel>
 
-  <!-- 6. A TABLE: how many cards of each rarity you have -->
+  <!-- 6. A TABLE: how many cards of each rarity you have. One <ng-container> per column -->
   <section class="rarity">
     <h2 class="rarity-title">Your cards by rarity</h2>
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">Rarity</th>
-          <th scope="col">Different Pokémon</th>
-          <th scope="col">Cards</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (row of rarityRows(); track row.rarity) {
-          <tr>
-            <td>{{ row.rarity }}</td>
-            <td>{{ row.pokemon }}</td>
-            <td>{{ row.cards }}</td>
-          </tr>
-        }
-      </tbody>
+    <table mat-table [dataSource]="rarityRows()">
+      <ng-container matColumnDef="rarity">
+        <th mat-header-cell *matHeaderCellDef>Rarity</th>
+        <td mat-cell *matCellDef="let row">{{ row.rarity }}</td>
+      </ng-container>
+      <ng-container matColumnDef="pokemon">
+        <th mat-header-cell *matHeaderCellDef>Different Pokémon</th>
+        <td mat-cell *matCellDef="let row">{{ row.pokemon }}</td>
+      </ng-container>
+      <ng-container matColumnDef="cards">
+        <th mat-header-cell *matHeaderCellDef>Cards</th>
+        <td mat-cell *matCellDef="let row">{{ row.cards }}</td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="tableColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: tableColumns"></tr>
     </table>
   </section>
 </main>
+
+<!-- The popup for the bin button. mat-dialog-close sends true (delete) or nothing (cancel) -->
+<ng-template #deleteQuestion let-card>
+  <h2 mat-dialog-title>Delete {{ card.nickname || card.name }}?</h2>
+  <mat-dialog-content
+    >The card is removed from your collection. You can't undo this.</mat-dialog-content
+  >
+  <mat-dialog-actions align="end">
+    <button type="button" matButton="outlined" mat-dialog-close>Cancel</button>
+    <button type="button" matButton="filled" [mat-dialog-close]="true">Delete</button>
+  </mat-dialog-actions>
+</ng-template>

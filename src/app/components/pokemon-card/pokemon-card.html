@@ -1,20 +1,18 @@
-<article class="card">
-  <!-- Image area with an optional NEW or ×3 tag in the corner -->
+<mat-card class="card" appearance="outlined">
+  <!-- Image area with an optional NEW tag in the corner -->
   <div class="art">
     <img [src]="imageUrl()" [alt]="card().name" loading="lazy" />
 
     @if (card().isNew) {
-      <span class="tag tag-new">NEW</span>
-    } @else if (card().copies > 1) {
-      <span class="tag">×{{ card().copies }}</span>
+      <span class="tag">NEW</span>
     }
   </div>
 
   <!-- Name + HP, then type + number -->
-  <div class="info">
+  <mat-card-content class="info">
     <div class="row">
       <!-- A nickname is shown instead of the name; the real name is in the tooltip -->
-      <h3 class="name" [attr.title]="card().nickname ? card().name : null">
+      <h3 mat-card-title class="name" [attr.title]="card().nickname ? card().name : null">
         {{ card().nickname || card().name }}
       </h3>
       <span class="muted">{{ card().hp }} HP</span>
@@ -23,10 +21,10 @@
       <span class="muted">{{ card().type }}</span>
       <span class="number">{{ number() }}</span>
     </div>
-  </div>
+  </mat-card-content>
 
   <!-- Rarity diamonds + set name -->
-  <footer class="footer">
+  <mat-card-footer class="footer">
     <span class="rarity muted">
       <span class="pips" aria-hidden="true">
         @for (pip of pips; track pip) {
@@ -36,5 +34,5 @@
       {{ card().rarity }}
     </span>
     <span class="set">S1</span>
-  </footer>
-</article>
+  </mat-card-footer>
+</mat-card>

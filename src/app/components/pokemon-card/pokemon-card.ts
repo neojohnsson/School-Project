@@ -1,4 +1,5 @@
 import { Component, computed, input } from '@angular/core';
+import { MatCardModule } from '@angular/material/card';
 import { Card, RARITY_LEVEL, artworkUrl, formatNumber } from '../../models/card';
 
 /**
@@ -8,6 +9,7 @@ import { Card, RARITY_LEVEL, artworkUrl, formatNumber } from '../../models/card'
  */
 @Component({
   selector: 'app-pokemon-card',
+  imports: [MatCardModule],
   templateUrl: './pokemon-card.html',
   styleUrl: './pokemon-card.css',
 })

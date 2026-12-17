@@ -10,7 +10,6 @@ describe('PokemonCard', () => {
     type: 'Electric',
     hp: 60,
     rarity: 'Rare',
-    copies: 1,
     isNew: true,
   };
 

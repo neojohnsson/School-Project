@@ -1,9 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 
 import { provideFakeAuth } from '../../../testing/fake-auth';
-import { FakeCollectionService, provideFakeCollection, provideFakePokeApi } from '../../../testing/fakes';
+import {
+  FakeCollectionService,
+  provideFakeCollection,
+  provideFakePokeApi,
+} from '../../../testing/fakes';
+import { SAMPLE_PACK } from '../../../testing/sample-cards';
+import { BoosterPack } from '../../components/booster-pack/booster-pack';
+import { PokemonInfo } from '../../models/card';
 import { CollectionService } from '../../services/collection.service';
+import { PokeApiService } from '../../services/pokeapi.service';
 import { OpenPacks } from './open-packs';
 
 describe('OpenPacks', () => {
@@ -13,7 +22,12 @@ describe('OpenPacks', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [OpenPacks],
-      providers: [provideRouter([]), provideFakeAuth(), provideFakeCollection(), provideFakePokeApi()],
+      providers: [
+        provideRouter([]),
+        provideFakeAuth(),
+        provideFakeCollection(),
+        provideFakePokeApi(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(OpenPacks);
@@ -33,7 +47,8 @@ describe('OpenPacks', () => {
   const button = (text: string) =>
     Array.from(page.querySelectorAll('button')).find((b) => b.textContent?.trim() === text)!;
   const title = () => page.querySelector('h1')?.textContent?.trim();
-  const checkboxes = () => Array.from(page.querySelectorAll<HTMLInputElement>('.choice input[type="checkbox"]'));
+  const checkboxes = () =>
+    Array.from(page.querySelectorAll<HTMLInputElement>('.choice input[type="checkbox"]'));
   const nicknames = () => Array.from(page.querySelectorAll<HTMLInputElement>('.choice .nickname'));
 
   /** Skips straight to the summary, where the form is. */
@@ -71,7 +86,9 @@ describe('OpenPacks', () => {
     nicknames()[0].dispatchEvent(new Event('input'));
     await fixture.whenStable();
 
-    expect(page.querySelector('.choice .error')?.textContent).toContain('Letters and spaces only.');
+    expect(page.querySelector('.choice mat-error')?.textContent).toContain(
+      'Letters and spaces only.',
+    );
     expect(button('Save cards').disabled).toBe(true);
   });
 
@@ -92,6 +109,30 @@ describe('OpenPacks', () => {
       ['Mewtwo', ''],
     ]);
     expect(page.textContent).toContain('2 cards were saved to your collection.');
+  });
+
+  it('opens by itself if you tear the pack before PokéAPI has answered', async () => {
+    // A new page where PokéAPI answers only when the test says so
+    let answer!: (pack: PokemonInfo[]) => void;
+    vi.spyOn(TestBed.inject(PokeApiService), 'getPack').mockReturnValue(
+      new Promise((resolve) => (answer = resolve)),
+    );
+    fixture = TestBed.createComponent(OpenPacks);
+    page = fixture.nativeElement;
+    await fixture.whenStable();
+
+    const pack = fixture.debugElement.query(By.directive(BoosterPack)).componentInstance;
+    pack.progress.set(1); // torn all the way by dragging
+    pack.opened.emit();
+    await settle();
+    expect(title()).toBe('Keep pulling');
+    expect(page.textContent).toContain('Getting 5 Pokémon');
+
+    vi.useFakeTimers();
+    answer(SAMPLE_PACK);
+    await vi.advanceTimersByTimeAsync(2000); // the opening animation
+    fixture.detectChanges();
+    expect(page.textContent).toContain('Card 1 of 5');
   });
 
   it('reveals the cards one by one', async () => {

@@ -1,5 +1,5 @@
 /*
- * Global styles: used by every page.
+ * Global styles: used by every page. (Buttons, inputs, cards ... are Angular Material, see theme.scss)
  *
  * 1. Design tokens = the colors from the Figma file ("Tokens" collection).
  *    Always use var(--name) instead of typing a hex color, so the whole app
@@ -64,43 +64,8 @@ select {
   line-height: 26px;
 }
 
-/* 4. Buttons: <button class="btn btn-primary"> (black) or "btn btn-secondary" (outlined) */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 48px;
-  padding: 0 24px;
-  border: 1px solid var(--text-primary);
-  border-radius: 10px;
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 500;
-  text-decoration: none; /* also for links that look like buttons (<a class="btn">) */
-  cursor: pointer;
-  transition: background-color 0.15s;
-}
-
-.btn-primary {
-  background: var(--bg-inverse);
-  color: var(--text-inverse);
-}
-
-.btn-primary:hover {
-  background: #2e2e2e;
-}
-
-.btn-secondary {
-  background: transparent;
-  color: var(--text-primary);
-}
-
-.btn-secondary:hover {
-  background: var(--bg-subtle);
-}
-
 /*
- * 5. Split layout (Login and Open Packs): content on the left, a big rounded panel on the right.
+ * 4. Split layout (Login and Open Packs): content on the left, a big rounded panel on the right.
  *    From Figma: 12px around the edge and between the halves, panel corners 18px.
  */
 .split {

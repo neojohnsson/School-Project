@@ -8,6 +8,12 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { ErrorStateMatcher, ShowOnDirtyErrorStateMatcher } from '@angular/material/core';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 import { AppHeader } from '../../components/app-header/app-header';
 import { BoosterPack } from '../../components/booster-pack/booster-pack';
@@ -36,7 +42,20 @@ type CardChoiceForm = FormGroup<{
 
 @Component({
   selector: 'app-open-packs',
-  imports: [RouterLink, ReactiveFormsModule, AppHeader, BoosterPack, PokemonCard],
+  imports: [
+    RouterLink,
+    ReactiveFormsModule,
+    AppHeader,
+    BoosterPack,
+    PokemonCard,
+    MatButtonModule,
+    MatCheckboxModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatProgressBarModule,
+  ],
+  // Show a nickname error while you type (Material normally waits until you leave the field)
+  providers: [{ provide: ErrorStateMatcher, useClass: ShowOnDirtyErrorStateMatcher }],
   templateUrl: './open-packs.html',
   styleUrl: './open-packs.css',
 })
@@ -111,12 +130,10 @@ export class OpenPacks {
     }),
   );
 
-  /** The error text under a nickname, or '' if it is fine. */
+  /** The error text under a nickname (Material only shows it when the nickname is invalid). */
   protected nicknameError(index: number): string {
-    const nickname = this.choices.at(index).controls.nickname;
-    if (nickname.valid) return '';
-    if (nickname.errors?.['maxlength']) return 'At most 12 characters.';
-    return 'Letters and spaces only.';
+    const tooLong = this.choices.at(index).controls.nickname.hasError('maxlength');
+    return tooLong ? 'At most 12 characters.' : 'Letters and spaces only.';
   }
 
   /** true when the user has unchecked everything (the "Save cards" button is then disabled). */
@@ -142,7 +159,7 @@ export class OpenPacks {
     this.stopTimers();
     this.tearProgress.set(1);
     // isNew = you do not have this Pokémon in your collection yet (shows the NEW tag)
-    this.pulled.set(pack.map((info) => ({ ...info, copies: 1, isNew: !this.collection.owns(info.number) })));
+    this.pulled.set(pack.map((info) => ({ ...info, isNew: !this.collection.owns(info.number) })));
     this.buildForm();
     this.revealTimer = setTimeout(() => this.phase.set('reveal'), OPEN_ANIMATION_MS);
   }
@@ -218,8 +235,13 @@ export class OpenPacks {
     this.loadError.set('');
     this.pokeApi
       .getPack()
-      .then((pack) => this.pack.set(pack))
-      .catch(() => this.loadError.set('Could not reach PokéAPI. Check your internet and try again.'));
+      .then((pack) => {
+        this.pack.set(pack);
+        if (this.tearProgress() >= 1) this.open(); // you tore the pack before the cards arrived
+      })
+      .catch(() =>
+        this.loadError.set('Could not reach PokéAPI. Check your internet and try again.'),
+      );
   }
 
   /** One form row per card: not kept, no nickname. */
@@ -253,7 +275,7 @@ function atLeastOneKept(control: AbstractControl): ValidationErrors | null {
   return rows.some((row) => row.keep) ? null : { noneKept: true };
 }
 
-/** Only the card facts (without the NEW / copies tags) are saved in Firestore. */
+/** Only the card facts (without the NEW tag) are saved in Firestore. */
 function toInfo(card: Card): PokemonInfo {
   const { number, name, type, hp, rarity } = card;
   return { number, name, type, hp, rarity };

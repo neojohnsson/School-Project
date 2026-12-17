@@ -1,5 +1,16 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, TemplateRef, computed, inject, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSelectModule } from '@angular/material/select';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatTableModule } from '@angular/material/table';
+import { MatTabsModule } from '@angular/material/tabs';
 import { RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { AppHeader } from '../../components/app-header/app-header';
 import { PokemonCard } from '../../components/pokemon-card/pokemon-card';
 import { Card, PokemonType, RARITY_LEVEL, Rarity, SET_SIZE, SavedCard } from '../../models/card';
@@ -17,13 +28,26 @@ type ShownCard = Card & { id: string; savedAt: number };
 /**
  * Home page = "My collection" (page 3 in Figma).
  * Shows every card the player has kept (from Firestore), with filter tabs, search,
- * sorting and "Load more".
+ * sorting and "Load more". Every card has a button to delete it.
  */
 @Component({
   selector: 'app-home-page',
   // Everything the template uses must be imported here:
-  // AppHeader for <app-header>, PokemonCard for <app-pokemon-card>, RouterLink for routerLink.
-  imports: [AppHeader, PokemonCard, RouterLink],
+  // our own components, routerLink, and the Angular Material parts (Mat...).
+  imports: [
+    AppHeader,
+    PokemonCard,
+    RouterLink,
+    MatButtonModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatProgressBarModule,
+    MatSelectModule,
+    MatTableModule,
+    MatTabsModule,
+  ],
   templateUrl: './home-page.html',
   styleUrl: './home-page.css',
 })
@@ -31,6 +55,8 @@ export class HomePage {
   // ---------- Data ----------
   // The collection lives in Firestore; new cards from the Open Packs page show up here by themselves.
   private readonly collection = inject(CollectionService);
+  private readonly dialog = inject(MatDialog); // opens popups
+  private readonly snackBar = inject(MatSnackBar); // the small message at the bottom
   protected readonly setSize = SET_SIZE;
   protected readonly tabs: TypeFilter[] = [
     'All',
@@ -59,11 +85,17 @@ export class HomePage {
   protected readonly ownedCount = this.collection.ownedCount;
   protected readonly progress = computed(() => (this.ownedCount() / this.setSize) * 100);
 
+  protected readonly tableColumns = ['rarity', 'pokemon', 'cards'];
+
   /** For the table: per rarity, how many different Pokémon and how many cards you have. */
   protected readonly rarityRows = computed(() =>
     (Object.keys(RARITY_LEVEL) as Rarity[]).map((rarity) => {
       const cards = this.cards().filter((card) => card.rarity === rarity);
-      return { rarity, pokemon: new Set(cards.map((card) => card.number)).size, cards: cards.length };
+      return {
+        rarity,
+        pokemon: new Set(cards.map((card) => card.number)).size,
+        cards: cards.length,
+      };
     }),
   );
 
@@ -98,19 +130,29 @@ export class HomePage {
     this.shownCount.set(PAGE_SIZE);
   }
 
-  protected setSort(value: string): void {
-    this.sortBy.set(value as SortOption);
-  }
-
   protected loadMore(): void {
     this.shownCount.update((count) => count + PAGE_SIZE);
   }
+
+  /** The bin button: asks first (the <ng-template> in the HTML), then deletes the card. */
+  protected async deleteCard(card: ShownCard, question: TemplateRef<unknown>): Promise<void> {
+    const dialog = this.dialog.open(question, { data: card });
+    const confirmed = await firstValueFrom(dialog.afterClosed());
+    if (!confirmed) return;
+
+    try {
+      await this.collection.remove(card.id);
+      this.snackBar.open(`${card.nickname || card.name} was deleted.`, 'OK', { duration: 4000 });
+    } catch {
+      this.snackBar.open('The card could not be deleted. Try again.', 'OK');
+    }
+  }
 }
 
-/** Adds the tags the card component shows. NEW = saved in the last 10 minutes. */
+/** Adds the tag the card component shows. NEW = saved in the last 10 minutes. */
 function toShownCard(card: SavedCard): ShownCard {
   const isNew = Date.now() - card.savedAt < 10 * 60 * 1000;
-  return { ...card, copies: 1, isNew };
+  return { ...card, isNew };
 }
 
 /** Sort helpers for Array.sort: a negative result puts `a` first, a positive one puts `b` first. */

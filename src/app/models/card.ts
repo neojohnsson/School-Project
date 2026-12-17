@@ -44,14 +44,9 @@ export interface PokemonInfo {
   rarity: Rarity;
 }
 
-/** What one player has of a card. */
-export interface Owned {
-  copies: number; // how many of this card the player has (shows "×3")
-  isNew: boolean; // true if it came from the latest pack (shows "NEW")
-}
-
-/** A card shown on screen = the card facts + the tags. A saved card can have a nickname. */
-export interface Card extends PokemonInfo, Owned {
+/** A card shown on screen = the card facts + the NEW tag. A saved card can have a nickname. */
+export interface Card extends PokemonInfo {
+  isNew: boolean; // true shows the "NEW" tag
   nickname?: string;
 }
 
