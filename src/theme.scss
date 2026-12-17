@@ -1,0 +1,117 @@
+/*
+ * Angular Material, dressed in our own Figma style (off-white, black, Figtree).
+ * mat.theme() turns Material on for the whole app; the "overrides" below change its colors
+ * and corners to our design tokens from styles.css.
+ */
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        theme-type: light,
+      ),
+      typography: (
+        plain-family: 'Figtree, system-ui, sans-serif',
+        brand-family: 'Figtree, system-ui, sans-serif',
+      ),
+      density: 0,
+    )
+  );
+
+  /* Colors: black is the main color, everything else is our greys */
+  @include mat.theme-overrides(
+    (
+      primary: var(--text-primary),
+      on-primary: var(--text-inverse),
+      secondary: var(--text-primary),
+      secondary-container: var(--bg-subtle),
+      on-secondary-container: var(--text-primary),
+      surface: var(--bg-surface),
+      surface-container: var(--bg-surface),
+      surface-container-high: var(--bg-surface),
+      on-surface: var(--text-primary),
+      on-surface-variant: var(--text-secondary),
+      outline: var(--text-secondary),
+      outline-variant: var(--border),
+      inverse-surface: var(--bg-inverse),
+      inverse-on-surface: var(--text-inverse),
+      inverse-primary: var(--text-inverse),
+    )
+  );
+
+  /* Buttons: 48px high with 10px corners, like in Figma */
+  @include mat.button-overrides(
+    (
+      filled-container-height: 48px,
+      filled-container-shape: 10px,
+      filled-label-text-size: 15px,
+      outlined-container-height: 48px,
+      outlined-container-shape: 10px,
+      outlined-label-text-size: 15px,
+      outlined-label-text-color: var(--text-primary),
+      outlined-outline-color: var(--text-primary),
+      text-container-shape: 10px,
+    )
+  );
+
+  /* Inputs: only a thin line under the text */
+  @include mat.form-field-overrides(
+    (
+      filled-container-color: transparent,
+      filled-active-indicator-color: var(--text-secondary),
+      hover-state-layer-opacity: 0,
+      focus-state-layer-opacity: 0,
+    )
+  );
+
+  @include mat.card-overrides(
+    (
+      outlined-container-shape: 14px,
+      outlined-outline-color: var(--border),
+      outlined-container-elevation: 0 8px 24px rgb(20 20 20 / 6%),
+    )
+  );
+
+  @include mat.toolbar-overrides(
+    (
+      container-background-color: transparent,
+    )
+  );
+
+  @include mat.tabs-overrides(
+    (
+      divider-height: 0,
+    )
+  );
+
+  @include mat.table-overrides(
+    (
+      background-color: transparent,
+    )
+  );
+
+  @include mat.progress-bar-overrides(
+    (
+      track-height: 2px,
+      active-indicator-height: 2px,
+      track-color: var(--border),
+    )
+  );
+
+  @include mat.dialog-overrides(
+    (
+      container-shape: 18px,
+    )
+  );
+}
+
+/* The line starts where the page text starts (Material indents inputs by 16px) */
+.mat-mdc-form-field .mat-mdc-text-field-wrapper,
+.mat-mdc-form-field .mat-mdc-form-field-hint-wrapper,
+.mat-mdc-form-field .mat-mdc-form-field-error-wrapper {
+  padding-inline: 0;
+}
