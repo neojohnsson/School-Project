@@ -500,7 +500,8 @@ The Firebase project (`1ik163_Project.pdf`) is for later.
 - Real accounts with Firebase: log in and create account
 - Kept cards are saved in Firestore, show up on the Collection page and can be deleted there
 - Angular Material as UI library on every page, with our own colors
-- 41 automatic tests, all passing
+- The type tabs (Grass, Fire …) and "Sort by" from Step 5 were removed again to keep the Collection page simple; the search is left
+- 40 automatic tests, all passing
 
 ---
 

@@ -18,87 +18,53 @@
     </div>
   </section>
 
-  <!-- 3. Toolbar: type tabs on the left, search + sort on the right -->
-  <div class="toolbar">
-    <!-- [tabPanel] connects the tabs to the part of the page they change (the cards) -->
-    <div
-      mat-tab-nav-bar
-      class="tabs"
-      aria-label="Pokémon type"
-      [tabPanel]="cardPanel"
-      [mat-stretch-tabs]="false"
-    >
-      @for (type of tabs; track type) {
+  <!-- 3. Search -->
+  <mat-form-field class="search">
+    <mat-label>Search</mat-label>
+    <!-- #searchBox gives the input a name, so we can read searchBox.value -->
+    <input
+      #searchBox
+      matInput
+      type="search"
+      placeholder="Name or nickname"
+      (input)="setSearch(searchBox.value)"
+    />
+    <mat-icon matSuffix>search</mat-icon>
+  </mat-form-field>
+
+  <!-- 4. The grid is a LIST (<ul>): one card for every card you have kept -->
+  <ul class="grid">
+    @for (card of shownCards(); track card.id) {
+      <li>
+        <app-pokemon-card [card]="card" />
         <button
           type="button"
-          mat-tab-link
-          class="tab"
-          [active]="type === activeType()"
-          (click)="selectType(type)"
+          matIconButton
+          class="delete"
+          [attr.aria-label]="'Delete ' + (card.nickname || card.name)"
+          (click)="deleteCard(card, deleteQuestion)"
         >
-          {{ type }}
+          <mat-icon>delete</mat-icon>
         </button>
-      }
-    </div>
+      </li>
+    } @empty {
+      <li class="no-results">
+        @if (cards().length === 0) {
+          No cards yet. <a routerLink="/open-packs">Open a pack</a> and keep the cards you like.
+        } @else {
+          No cards match your search.
+        }
+      </li>
+    }
+  </ul>
 
-    <mat-form-field class="search">
-      <mat-label>Search</mat-label>
-      <!-- #searchBox gives the input a name, so we can read searchBox.value -->
-      <input
-        #searchBox
-        matInput
-        type="search"
-        placeholder="Name or nickname"
-        (input)="setSearch(searchBox.value)"
-      />
-      <mat-icon matSuffix>search</mat-icon>
-    </mat-form-field>
-
-    <mat-form-field class="sort">
-      <mat-label>Sort by</mat-label>
-      <mat-select [value]="sortBy()" (valueChange)="sortBy.set($event)">
-        <mat-option value="number">Number</mat-option>
-        <mat-option value="name">Name</mat-option>
-        <mat-option value="newest">Newest</mat-option>
-      </mat-select>
-    </mat-form-field>
+  <!-- 5. Counter + "Load more" (the button only shows if there are more cards) -->
+  <div class="load-more">
+    <p class="count">Showing {{ shownCards().length }} of {{ filteredCards().length }}</p>
+    @if (hasMore()) {
+      <button type="button" matButton="outlined" (click)="loadMore()">Load more</button>
+    }
   </div>
-
-  <mat-tab-nav-panel #cardPanel>
-    <!-- 4. The grid is a LIST (<ul>): one card for every card you have kept -->
-    <ul class="grid">
-      @for (card of shownCards(); track card.id) {
-        <li>
-          <app-pokemon-card [card]="card" />
-          <button
-            type="button"
-            matIconButton
-            class="delete"
-            [attr.aria-label]="'Delete ' + (card.nickname || card.name)"
-            (click)="deleteCard(card, deleteQuestion)"
-          >
-            <mat-icon>delete</mat-icon>
-          </button>
-        </li>
-      } @empty {
-        <li class="no-results">
-          @if (cards().length === 0) {
-            No cards yet. <a routerLink="/open-packs">Open a pack</a> and keep the cards you like.
-          } @else {
-            No cards match your search.
-          }
-        </li>
-      }
-    </ul>
-
-    <!-- 5. Counter + "Load more" (the button only shows if there are more cards) -->
-    <div class="load-more">
-      <p class="count">Showing {{ shownCards().length }} of {{ filteredCards().length }}</p>
-      @if (hasMore()) {
-        <button type="button" matButton="outlined" (click)="loadMore()">Load more</button>
-      }
-    </div>
-  </mat-tab-nav-panel>
 
   <!-- 6. A TABLE: how many cards of each rarity you have. One <ng-container> per column -->
   <section class="rarity">

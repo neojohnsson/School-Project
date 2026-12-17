@@ -19,7 +19,7 @@ Checked against `docs/course/1ik163_Project.pdf` (Project: Angular and Firebase,
 
 | # | Requirement | Status | How / what is missing |
 |---|---|---|---|
-| 7 | One UI library (Angular Material, ng-bootstrap or PrimeNG) used in the whole app | ✅ | Angular Material on every page: toolbar (header and footer), buttons, form fields, checkboxes, tabs, select, cards, table, progress bar, dialog and snackbar. Our own colors are set in `src/theme.scss` |
+| 7 | One UI library (Angular Material, ng-bootstrap or PrimeNG) used in the whole app | ✅ | Angular Material on every page: toolbar (header and footer), buttons, form fields, checkboxes, cards, table, progress bar, dialog and snackbar. Our own colors are set in `src/theme.scss` |
 | 8 | New users can register through the app | ✅ | "Create account" on the login page (`AuthService.register` → `createUserWithEmailAndPassword`). The password must have 8 characters, 2 capital letters, 1 number and 1 special character |
 | 9 | Only logged-in users can add or delete items in the database | ✅ | Add: "Save cards" after opening a pack. Delete: the bin button on each card (`CollectionService.remove`), which asks first. Both pages need a login (`authGuard`) and the Security Rule only lets a user write their own cards |
 
@@ -32,4 +32,4 @@ Checked against `docs/course/1ik163_Project.pdf` (Project: Angular and Firebase,
 
 ## Tests
 
-- 41 tests, all passing (`npm test`). They use fakes (`src/testing/`) for the login, PokéAPI and Firestore, so they need neither the internet nor a real Firebase project.
+- 40 tests, all passing (`npm test`). They use fakes (`src/testing/`) for the login, PokéAPI and Firestore, so they need neither the internet nor a real Firebase project.

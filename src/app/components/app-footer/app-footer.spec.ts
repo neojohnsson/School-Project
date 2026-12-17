@@ -24,6 +24,6 @@ describe('AppFooter', () => {
     expect(footer.querySelector('img')?.getAttribute('src')).toBe('images/logo.svg');
 
     const links = Array.from(footer.querySelectorAll('a')).map((a) => a.getAttribute('href'));
-    expect(links).toEqual(['/home', '/open-packs', '/login', 'https://pokeapi.co']);
+    expect(links).toEqual(['/home', '/open-packs', 'https://pokeapi.co']);
   });
 });

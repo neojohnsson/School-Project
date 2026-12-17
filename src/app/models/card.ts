@@ -5,8 +5,8 @@
  */
 
 /**
- * Every Pokémon type (the same names as in PokéAPI). Some of them are filter tabs on the
- * Collection page. `as const` keeps the exact texts, so the type below can be made from this list.
+ * Every Pokémon type (the same names as in PokéAPI).
+ * `as const` keeps the exact texts, so the type below can be made from this list.
  */
 export const POKEMON_TYPES = [
   'Grass',

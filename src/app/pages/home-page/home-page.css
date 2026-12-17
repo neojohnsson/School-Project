@@ -41,33 +41,11 @@
   color: var(--text-primary);
 }
 
-/* ---------- 3. Toolbar ---------- */
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 16px 24px;
-  margin-top: 56px;
-  border-bottom: 1px solid var(--border);
-}
-
-/* The tabs take the space that is left. If they don't fit, Material shows arrows */
-.tabs {
-  flex: 1 1 480px;
-  min-width: 0;
-}
-
-.tab {
-  min-width: 0;
-  padding: 0 16px;
-}
-
+/* ---------- 3. Search ---------- */
 .search {
-  width: 200px;
-}
-
-.sort {
-  width: 120px;
+  width: 100%;
+  max-width: 320px;
+  margin-top: 56px;
 }
 
 /* ---------- 4. Card grid ---------- */
@@ -164,14 +142,6 @@
 
   .intro {
     margin-top: 48px;
-  }
-
-  .tabs {
-    flex-basis: 100%;
-  }
-
-  .search {
-    flex: 1;
   }
 
   .grid {

@@ -51,15 +51,6 @@ describe('HomePage', () => {
     ]);
   });
 
-  it('shows only Fire cards after clicking the Fire tab', async () => {
-    await openPage();
-    const tabs = Array.from(page.querySelectorAll<HTMLButtonElement>('.tab'));
-    tabs.find((tab) => tab.textContent?.trim() === 'Fire')!.click();
-    await fixture.whenStable();
-
-    expect(cardNames()).toEqual(['Sparky', 'Charizard']);
-  });
-
   it('finds a card by name or nickname', async () => {
     await openPage();
     const input = page.querySelector<HTMLInputElement>('.search input')!;
